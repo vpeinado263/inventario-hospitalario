@@ -28,30 +28,26 @@ const CrudTable = ({
       ]);
       const autoTable = autoTableModule.default || autoTableModule;
 
-      const doc = new jsPDF({
-        orientation: 'p',
-        unit: 'pt',
-        format: 'a4',
-      });
+      const doc = new jsPDF();
 
-      const marginLeft = 40;
+      const marginLeft = 14;
       const pageWidth = doc.internal.pageSize.getWidth();
 
       doc.setFont('helvetica');
 
       // Cabecera: título en negrita
       doc.setFontSize(16);
-      doc.setFontStyle('bold');
+      doc.setFont('helvetica', 'bold');
       doc.setTextColor(20, 30, 45);
-      doc.text('INSUMOS FALTANTES - ENFERMERÍA', marginLeft, 34);
+      doc.text('INSUMOS FALTANTES - ENFERMERÍA', marginLeft, 22);
 
       // Línea separadora sutil
       doc.setLineWidth(0.5);
       doc.setDrawColor(200, 200, 200);
-      doc.line(marginLeft, 44, pageWidth - marginLeft, 44);
+      doc.line(marginLeft, 28, pageWidth - marginLeft, 28);
 
       // Meta: fecha y solicitante
-      doc.setFontStyle('normal');
+      doc.setFont('helvetica', 'normal');
       doc.setFontSize(10);
       doc.setTextColor(90, 90, 90);
       const fecha = new Date().toLocaleString('es-ES', {
@@ -61,11 +57,11 @@ const CrudTable = ({
         hour: '2-digit',
         minute: '2-digit',
       });
-      doc.text(`Fecha y hora: ${fecha}`, marginLeft, 58);
+      doc.text(`Fecha y hora: ${fecha}`, marginLeft, 40);
       doc.text(
         `Solicitante: ${solicitante}   Matrícula: ${matricula}`,
         marginLeft,
-        70
+        52
       );
 
       // Cuerpo: tabla simple
@@ -79,7 +75,7 @@ const CrudTable = ({
       autoTable(doc, {
         head: [columnas],
         body: filas,
-        startY: 92,
+        startY: 68,
         theme: 'plain',
         styles: {
           font: 'helvetica',
@@ -107,7 +103,7 @@ const CrudTable = ({
 
       // Pie de página: total
       doc.setFontSize(10);
-      doc.setFontStyle('normal');
+      doc.setFont('helvetica', 'normal');
       doc.setTextColor(20, 30, 45);
       doc.text(`Total de insumos: ${data.length}`, marginLeft, finalY);
 
