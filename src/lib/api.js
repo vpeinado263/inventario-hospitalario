@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const DEFAULT_API_URL = "https://inventario-hospitalario.onrender.com/insumos";
+const DEFAULT_API_URL =
   process.env.NODE_ENV === 'production'
     ? 'https://inventario-hospitalario.onrender.com'
     : 'http://localhost:5001';
