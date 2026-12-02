@@ -1,16 +1,26 @@
-
 # dependencies
-/node_modules
+node_modules/
 
 # next.js
-/.next/
-/out/
+.next/
+out/
+.vercel/
 
 # production
-/build
+build/
+coverage/
 
-# vercel
-.vercel
-
-# .env
+# environment
 .env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# system
+.DS_Store

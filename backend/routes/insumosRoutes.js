@@ -1,13 +1,15 @@
-const express = require("express");
+const express = require('express');
 const router = express.Router();
-const insumosController = require("../controllers/insumosController");
+const insumosController = require('../controllers/insumosController');
 
-router.get("/", insumosController.getInsumos);
+router.get('/', insumosController.getInsumos);
 
-router.post("/", insumosController.createInsumo);
+router.get('/:id', insumosController.getInsumoById);
 
-router.put("/:id", insumosController.updateInsumo);
+router.post('/', insumosController.createInsumo);
 
-router.delete("/:id", insumosController.deleteInsumo);
+router.put('/:id', insumosController.updateInsumo);
+
+router.delete('/:id', insumosController.deleteInsumo);
 
 module.exports = router;

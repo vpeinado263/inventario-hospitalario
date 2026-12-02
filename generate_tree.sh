@@ -3,42 +3,41 @@
 OUTPUT_FILE="STRUCTURE.md"
 ROOT_DIR="."
 
-# Abrir bloque de código Markdown
-echo '```bash' > $OUTPUT_FILE
+echo '```bash' > "$OUTPUT_FILE"
+echo "." >> "$OUTPUT_FILE"
 
-# Función recursiva para imprimir árbol en orden VS Code
-function print_tree() {
+print_tree() {
     local DIR="$1"
     local PREFIX="$2"
 
     # Carpetas primero
-    local folders=($(ls -1p "$DIR" | grep '/$' | sort))
-    for folder in "${folders[@]}"; do
-        local BASENAME=$(basename "$folder")
+    while IFS= read -r folder; do
+        local BASENAME
+        BASENAME=$(basename "$folder")
 
-        # Ignorar carpetas pesadas
-        if [[ "$BASENAME" == ".next" || "$BASENAME" == "node_modules" || "$BASENAME" == ".git" ]]; then
-            echo "${PREFIX}|-- $BASENAME" >> $OUTPUT_FILE
+        if [[ "$BASENAME" == "node_modules" || "$BASENAME" == ".next" || "$BASENAME" == ".git" || "$BASENAME" == ".vercel" || "$BASENAME" == "coverage" ]]; then
             continue
         fi
 
-        echo "${PREFIX}|-- $BASENAME/" >> $OUTPUT_FILE
+        echo "${PREFIX}|-- $BASENAME/" >> "$OUTPUT_FILE"
         print_tree "$DIR/$BASENAME" "$PREFIX|   "
-    done
+    done < <(find "$DIR" -mindepth 1 -maxdepth 1 -type d -print | sort)
 
     # Archivos
-    local files=($(ls -1p "$DIR" | grep -v '/$' | sort))
-    for file in "${files[@]}"; do
-        local BASENAME=$(basename "$file")
-        echo "${PREFIX}|-- $BASENAME" >> $OUTPUT_FILE
-    done
+    while IFS= read -r file; do
+        local BASENAME
+        BASENAME=$(basename "$file")
+
+        if [[ "$BASENAME" == .env* && "$BASENAME" != ".env.example" ]]; then
+            continue
+        fi
+
+        echo "${PREFIX}|-- $BASENAME" >> "$OUTPUT_FILE"
+    done < <(find "$DIR" -mindepth 1 -maxdepth 1 -type f -print | sort)
 }
 
-# Imprimir raíz
-echo "." >> $OUTPUT_FILE
 print_tree "$ROOT_DIR" ""
 
-# Cierre bloque de código Markdown
-echo '```' >> $OUTPUT_FILE
+echo '```' >> "$OUTPUT_FILE"
 
-echo "✅ ¡Árbol creado!"
+echo "✅ Árbol creado en $OUTPUT_FILE"

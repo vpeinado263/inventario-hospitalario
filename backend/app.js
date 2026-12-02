@@ -1,51 +1,73 @@
-const express = require("express");
-const cors = require("cors");
-const helmet = require("helmet");
-const morgan = require("morgan");
-require("dotenv").config();
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const morgan = require('morgan');
 
-const errorHandler = require("./middleware/errorHandler");
-const logRequest = require("./middleware/logRequest");
-const insumosRoutes = require("./routes/insumosRoutes");
+const config = require('./config');
+const { pool } = require('./database/db');
+const errorHandler = require('./middleware/errorHandler');
+const apiKey = require('./middleware/apiKey');
+const rateLimiter = require('./middleware/rateLimiter');
+const insumosRoutes = require('./routes/insumosRoutes');
 
 const app = express();
-const allowedOrigins = [
-  "http://localhost:3000",
-  "https://8va-tarea-react-next-js.vercel.app",
-];
 
+app.set('trust proxy', 1);
 
-// CORS
+// CORS configurable por entorno. Sin origen (curl, health checks) se permite.
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error("CORS no permitido para este origen"));
+      if (!origin || config.allowedOrigins.includes(origin)) {
+        return callback(null, true);
       }
+
+      const error = new Error('Origen no permitido por CORS.');
+      error.statusCode = 403;
+      return callback(error);
     },
-    methods: ["GET", "POST", "PUT", "DELETE"],
-    allowedHeaders: ["Content-Type"],
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'x-api-key'],
+    exposedHeaders: ['X-Total-Count'],
+    optionsSuccessStatus: 204,
+    maxAge: 86400,
   })
 );
 
 app.use(helmet());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-app.use(morgan("dev"));
-app.use(logRequest);
+app.use(express.json({ limit: '20kb' }));
 
-// RUTAS
-app.use("/insumos", insumosRoutes);
+if (config.nodeEnv !== 'test') {
+  app.use(morgan(config.isProduction ? 'combined' : 'dev'));
+}
 
-app.get("/", (req, res) => {
-  res.json({ message: "Bienvenido a la API de Insumo!" });
+// Health check público para Render y monitoreo.
+app.get('/health', async (req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    return res.json({
+      status: 'ok',
+      db: 'up',
+      uptime: Math.round(process.uptime()),
+    });
+  } catch (error) {
+    return res.status(503).json({
+      status: 'degraded',
+      db: 'down',
+      error: 'La base de datos no responde.',
+    });
+  }
 });
 
-// 404 
+app.get('/', (req, res) => {
+  res.json({ message: 'Bienvenido a la API de Insumos.' });
+});
+
+app.use('/insumos', rateLimiter, apiKey, insumosRoutes);
+
+// 404
 app.use((req, res) => {
-  res.status(404).json({ error: "Recurso no encontrado" });
+  res.status(404).json({ error: 'Recurso no encontrado.' });
 });
 
 // Manejo de errores

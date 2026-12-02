@@ -1,118 +1,145 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { toast, Toaster } from "sonner";
-import CrudForm from "../organisms/CrudForm";
-import CrudTable from "../organisms/CrudTable";
+import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
+import { toast } from 'sonner';
 
-const API_URL = "https://inventario-hospitalario.onrender.com/insumos";
+import CrudForm from '../organisms/CrudForm';
+import CrudTable from '../organisms/CrudTable';
+import api, { getApiErrorMessage } from '@/lib/api';
+import { normalizeInsumo, validateInsumo } from '@/utils/validation';
+import styles from '@/styles/CrudApp.module.css';
 
 const CrudApp = () => {
   const [db, setDb] = useState([]);
   const [dataToEdit, setDataToEdit] = useState(null);
-  const [loading, setLoading] = useState(true); 
-  const readData = async () => {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const readData = useCallback(async () => {
     setLoading(true);
+    setError(null);
+
     try {
-      const { data } = await axios.get(API_URL);
-      setDb(data);
-    } catch (error) {
-      console.error(error);
-      toast.error("No se pudo cargar la lista de insumos");
+      const { data } = await api.get('/insumos');
+      setDb(Array.isArray(data) ? data : []);
+    } catch (requestError) {
+      const message = getApiErrorMessage(requestError, 'No se pudo cargar la lista de insumos.');
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   const createData = async (data) => {
-    if (!data.name || data.name.trim().length === 0) {
-      toast.warning("Debe escribir el nombre del insumo");
+    const validationError = validateInsumo(data);
+    if (validationError) {
+      toast.warning(validationError);
       return false;
     }
 
-    if (data.name.trim().length < 3) {
-      toast.warning("El nombre debe tener al menos 3 caracteres");
-      return false;
-    }
-
-    if (!data.quantity || data.quantity <= 0) {
-      toast.warning("Debe indicar una cantidad mayor a cero");
-      return false;
-    }
-
-    const toastId = toast.loading("Guardando insumo...");
+    const toastId = toast.loading('Guardando insumo...');
 
     try {
-      const res = await axios.post(API_URL, {
-        name: data.name.trim(),
-        quantity: data.quantity,
-        comments: data.comments?.trim() || ""
-      });
-      
-      setDb(prev => [...prev, res.data]);
-      
+      const res = await api.post('/insumos', normalizeInsumo(data));
+      if (!res.data?.id) {
+        toast.error('El servidor devolvió una respuesta inválida.', { id: toastId });
+        return false;
+      }
+      setDb((prev) => [res.data, ...prev]);
+
       toast.success(`✓ "${res.data.name}" agregado`, { id: toastId });
       return true;
-    } catch (error) {
-      console.error(error);
-      toast.error("Error al guardar", { id: toastId });
+    } catch (requestError) {
+      toast.error(getApiErrorMessage(requestError, 'Error al guardar.'), {
+        id: toastId,
+      });
       return false;
     }
   };
 
   const updateData = async (data) => {
-    if (!data.name || data.name.trim().length === 0) {
-      toast.warning("Debe escribir el nombre");
+    const validationError = validateInsumo(data);
+    if (validationError) {
+      toast.warning(validationError);
       return false;
     }
 
-    const toastId = toast.loading("Actualizando...");
+    if (data.id === null || data.id === undefined) {
+      toast.error('No se pudo identificar el insumo a actualizar.');
+      return false;
+    }
+
+    const toastId = toast.loading('Actualizando...');
 
     try {
-      const res = await axios.put(`${API_URL}/${data.id}`, {
-        name: data.name.trim(),
-        quantity: data.quantity,
-        comments: data.comments?.trim() || ""
-      });
-  
-      setDb(prev => prev.map(item => (item.id === data.id ? res.data : item)));
-      
+      const res = await api.put(`/insumos/${data.id}`, normalizeInsumo(data, data.id));
+      if (!res.data?.id) {
+        toast.error('El servidor devolvió una respuesta inválida.', { id: toastId });
+        return false;
+      }
+
+      setDb((prev) => prev.map((item) => (item.id === res.data.id ? res.data : item)));
+
       toast.success(`✓ "${res.data.name}" actualizado`, { id: toastId });
       return true;
-    } catch (error) {
-      console.error(error);
-      toast.error("Error al actualizar", { id: toastId });
+    } catch (requestError) {
+      toast.error(getApiErrorMessage(requestError, 'Error al actualizar.'), {
+        id: toastId,
+      });
       return false;
     }
   };
-  
+
   const deleteData = async (id) => {
-    const insumoAEliminar = db.find(item => item.id === id);
-    
-    const confirmar = window.confirm(`¿Eliminar "${insumoAEliminar?.name}"?`);
-    
+    const insumoAEliminar = db.find((item) => item.id === id);
+
+    const confirmar = window.confirm(`¿Eliminar "${insumoAEliminar?.name || 'este insumo'}"?`);
+
     if (!confirmar) return;
 
-    const toastId = toast.loading("Eliminando...");
+    const toastId = toast.loading('Eliminando...');
 
     try {
-      await axios.delete(`${API_URL}/${id}`);
-      setDb(prev => prev.filter(item => item.id !== id));
-      
-      toast.success(`✓ "${insumoAEliminar?.name}" eliminado`, { id: toastId });
-    } catch (error) {
-      console.error(error);
-      toast.error("Error al eliminar", { id: toastId });
+      await api.delete(`/insumos/${id}`);
+      setDb((prev) => prev.filter((item) => item.id !== id));
+
+      toast.success(`✓ "${insumoAEliminar?.name || 'Insumo'}" eliminado`, {
+        id: toastId,
+      });
+    } catch (requestError) {
+      if (requestError.response?.status === 404) {
+        setDb((prev) => prev.filter((item) => item.id !== id));
+        toast.info('El insumo ya no existía.', { id: toastId });
+        return;
+      }
+
+      toast.error(getApiErrorMessage(requestError, 'Error al eliminar.'), {
+        id: toastId,
+      });
     }
   };
 
   useEffect(() => {
     readData();
-  }, []);
+  }, [readData]);
 
   return (
-    <div>
-      <Toaster position="top-right" richColors duration={3000} />
-      
+    <main className={styles.container}>
+      <header className={styles.header}>
+        <Image
+          src="/Agile-Nurshing.png"
+          alt=""
+          width={56}
+          height={56}
+          className={styles.logo}
+          priority
+        />
+        <div>
+          <h1 className={styles.title}>Inventario de turno</h1>
+          <p className={styles.subtitle}>Registro de insumos faltantes de enfermería</p>
+        </div>
+      </header>
+
       <CrudForm
         createData={createData}
         updateData={updateData}
@@ -123,10 +150,12 @@ const CrudApp = () => {
       <CrudTable
         data={db}
         loading={loading}
+        error={error}
+        onRetry={readData}
         deleteData={deleteData}
         setDataToEdit={setDataToEdit}
       />
-    </div>
+    </main>
   );
 };
 

@@ -1,48 +1,33 @@
 .button {
-  border-radius: 0.3rem;
+  padding: 0.45rem 0.7rem;
+  border: none;
+  border-radius: 0.4rem;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
-  padding: 0.4rem;
   transition:
     background-color 0.2s ease,
-    color 0.2s ease;
-}
-.button:focus-visible {
-  outline: 2px solid var(--color-button-edit);
-  outline-offset: 2px;
-}
-.edit {
-  background-color: var(--color-button-edit);
-  color: var(--color-background);
-}
-.delete {
-  background-color: var(--color-button-delete);
-  color: var(--color-background);
+    opacity 0.2s ease;
 }
 
-@media (min-width: 1025px) {
-  .button {
-    border-radius: 0.3rem;
-    cursor: pointer;
-    padding: 0.4rem;
-  }
-  .edit {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    border: none;
-    transition: background-color 0.1s ease;
-  }
-  .edit:hover {
-    background-color: var(--color-button-edit);
-    color: var(--color-background);
-  }
-  .delete {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    border: none;
-    transition: background-color 0.1s ease;
-  }
-  .delete:hover {
-    background-color: var(--color-button-delete);
-    color: var(--color-background);
-  }
+.button:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.default {
+  background-color: var(--color-primary);
+}
+
+.edit {
+  background-color: var(--color-button-edit);
+}
+
+.delete {
+  background-color: var(--color-button-delete);
 }

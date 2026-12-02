@@ -1,110 +1,122 @@
 .table-container {
+  width: 100%;
+  overflow-x: auto;
   background-color: var(--color-background);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  margin-bottom: 1rem;
 }
+
 .table {
   width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
 }
-.th,
-.td {
-  padding: 1rem;
-}
-.th {
-  background-color: var(--color-foreground);
-  color: var(--color-background);
-  font-size: 0.8em;
+
+.caption {
+  padding: 0.75rem;
+  color: var(--color-text-dark);
+  font-size: 0.95rem;
+  font-weight: 600;
   text-align: left;
 }
-.empty-row {
-  text-align: center;
+
+.th,
+.td {
+  padding: 0.75rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid rgba(19, 30, 54, 0.1);
+}
+
+.th {
+  background-color: var(--color-text-dark);
+  color: #ffffff;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(1, 111, 139, 0.06);
+}
+
+.empty-row .td {
+  padding: 1.5rem 1rem;
   color: var(--color-tertiary);
   font-style: italic;
+  text-align: center;
 }
 
-@media (min-width: 481px) and (max-width: 1024px) {
-  .table-container {
-    background-color: var(--color-background);
-  }
-  .th,
-  .td {
-    padding: 1rem;
-  }
-  .th {
-    background-color: var(--color-foreground);
-    color: var(--color-background);
-    font-size: 0.8em;
-    text-align: left;
-  }
+.empty-row .td p {
+  margin-bottom: 0.75rem;
 }
 
-@media (min-width: 1025px) {
-  .table-container {
-    overflow-x: auto;
-    background-color: var(--color-background);
-    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
-  }
-  .table {
-    width: 100%;
-    border-collapse: separate;
-  }
-  .th,
-  .td {
-    padding: 0.2rem;
-    text-align: left;
-  }
-  .th {
-    background-color: var(--color-text-dark);
-    color: var(--color-background);
-  }
+.error {
+  color: #991b1b;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.retry {
+  padding: 0.5rem 0.9rem;
+  border: none;
+  border-radius: 0.4rem;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.retry:hover {
+  opacity: 0.9;
 }
 
 .export-button-container {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: 1.5rem;
-  padding: 0 0.5rem;
+  padding: 0.75rem;
 }
 
 .btn-pdf {
-  background-color: rgb(223, 8, 24);
-  color: white;
+  padding: 0.65rem 1.2rem;
   border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
-  cursor: pointer;
+  border-radius: 0.5rem;
+  background-color: rgb(185, 28, 28);
+  color: #ffffff;
+  font-size: 0.9rem;
   font-weight: bold;
-  font-size: 14px;
-  transition: all 0.2s ease;
-  box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.btn-pdf:hover {
-  background-color: rgb(152, 9, 9);
+.btn-pdf:hover:not(:disabled) {
+  background-color: rgb(145, 20, 20);
   transform: translateY(-1px);
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-.btn-pdf:active {
-  transform: translateY(0px);
+.btn-pdf:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .btn-pdf:disabled {
-  background-color: #6c757d;
+  background-color: #6b7280;
   cursor: not-allowed;
-  transform: none;
   box-shadow: none;
 }
 
-/* Responsive para móviles */
 @media (max-width: 480px) {
   .export-button-container {
     justify-content: center;
-    margin-bottom: 1rem;
   }
-  
+
   .btn-pdf {
     width: 100%;
-    text-align: center;
-    padding: 12px;
-    font-size: 16px;
+    padding: 0.85rem;
+    font-size: 1rem;
   }
 }

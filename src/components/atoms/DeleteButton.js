@@ -1,7 +1,15 @@
-import Button from "./Button";
+import Button from './Button';
 
-const DeleteButton = ({ onClick }) => {
-  return <Button label="Eliminar" onClick={onClick} type="delete" />;
+const DeleteButton = ({ onClick, disabled = false, insumoName }) => {
+  return (
+    <Button
+      label="Eliminar"
+      onClick={onClick}
+      variant="delete"
+      disabled={disabled}
+      ariaLabel={insumoName ? `Eliminar ${insumoName}` : 'Eliminar insumo'}
+    />
+  );
 };
 
 export default DeleteButton;
