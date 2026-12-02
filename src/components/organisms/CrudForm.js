@@ -86,7 +86,7 @@ const CrudForm = ({
       </h2>
 
       <div className={styles.solicitanteGroup}>
-        <div className={styles.solicitanteLabel}>
+        <div className={styles.sectionTitle}>
           Responsable de la solicitud
         </div>
         <div className={styles.solicitanteFields}>

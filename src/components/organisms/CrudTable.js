@@ -28,48 +28,88 @@ const CrudTable = ({
       ]);
       const autoTable = autoTableModule.default || autoTableModule;
 
-      const doc = new jsPDF();
+      const doc = new jsPDF({
+        orientation: 'p',
+        unit: 'pt',
+        format: 'a4',
+      });
 
-      doc.setFontSize(18);
-      doc.text('Insumos Faltantes - Enfermería', 14, 20);
+      const marginLeft = 40;
+      const pageWidth = doc.internal.pageSize.getWidth();
 
+      doc.setFont('helvetica');
+
+      // Cabecera: título en negrita
+      doc.setFontSize(16);
+      doc.setFontStyle('bold');
+      doc.setTextColor(20, 30, 45);
+      doc.text('INSUMOS FALTANTES - ENFERMERÍA', marginLeft, 34);
+
+      // Línea separadora sutil
+      doc.setLineWidth(0.5);
+      doc.setDrawColor(200, 200, 200);
+      doc.line(marginLeft, 44, pageWidth - marginLeft, 44);
+
+      // Meta: fecha y solicitante
+      doc.setFontStyle('normal');
       doc.setFontSize(10);
-      doc.text(`Fecha: ${new Date().toLocaleString()}`, 14, 30);
+      doc.setTextColor(90, 90, 90);
+      const fecha = new Date().toLocaleString('es-ES', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      doc.text(`Fecha y hora: ${fecha}`, marginLeft, 58);
+      doc.text(
+        `Solicitante: ${solicitante}   Matrícula: ${matricula}`,
+        marginLeft,
+        70
+      );
 
-      const columnas = ['Nombre', 'Cantidad', 'Comentarios'];
-      const filas = data.map((item) => [item.name, item.quantity, item.comments || '—']);
+      // Cuerpo: tabla simple
+      const columnas = ['Insumo', 'Cantidad', 'Observaciones'];
+      const filas = data.map((item) => [
+        item.name || '—',
+        String(item.quantity || ''),
+        item.comments || '—',
+      ]);
 
       autoTable(doc, {
         head: [columnas],
         body: filas,
-        startY: 40,
-        theme: 'striped',
-        styles: { fontSize: 10, cellPadding: 3 },
-        headStyles: { fillColor: [41, 128, 185], textColor: 255 },
-        alternateRowStyles: { fillColor: [240, 240, 240] },
+        startY: 92,
+        theme: 'plain',
+        styles: {
+          font: 'helvetica',
+          fontSize: 10,
+          textColor: [50, 50, 50],
+          cellPadding: 7,
+          lineColor: [210, 210, 210],
+          lineWidth: 0.4,
+        },
+        headStyles: {
+          fontStyle: 'bold',
+          fillColor: [41, 60, 90],
+          textColor: [255, 255, 255],
+          lineColor: [41, 60, 90],
+          lineWidth: 0.4,
+        },
+        alternateRowStyles: {
+          fillColor: [248, 248, 249],
+        },
+        margin: { left: marginLeft, right: marginLeft },
+        tableWidth: pageWidth - marginLeft * 2,
       });
 
-      const finalY = (doc.lastAutoTable?.finalY ?? 40) + 10;
-      doc.setFontSize(8);
-      doc.text(`Total de insumos registrados: ${data.length}`, 14, finalY);
+      const finalY = (doc.lastAutoTable?.finalY ?? 92) + 14;
 
-      const footerY = finalY + 20;
-      doc.text(
-        `Solicitado por: ${solicitante}   Matricula Nº: ${matricula}`,
-        14,
-        footerY
-      );
-
-      const pageCount = doc.getNumberOfPages();
-      for (let page = 1; page <= pageCount; page += 1) {
-        doc.setPage(page);
-        doc.text(
-          `Página ${page} de ${pageCount}`,
-          doc.internal.pageSize.getWidth() - 14,
-          doc.internal.pageSize.getHeight() - 10,
-          { align: 'right' }
-        );
-      }
+      // Pie de página: total
+      doc.setFontSize(10);
+      doc.setFontStyle('normal');
+      doc.setTextColor(20, 30, 45);
+      doc.text(`Total de insumos: ${data.length}`, marginLeft, finalY);
 
       const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
       doc.save(`lista-insumos-${timestamp}.pdf`);
