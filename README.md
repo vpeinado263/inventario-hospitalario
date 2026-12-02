@@ -212,4 +212,8 @@ NEXT_PUBLIC_API_KEY=opcional
 
 ## Licencia
 
-Uso académico. Añade una licencia explícita si el proyecto se publica como código abierto.
+Copyright (c) 2026 <Peinado Victor Hugo>. Todos los derechos reservados.
+
+Este software es de uso privado y académico. No se permite la redistribución, modificación ni uso comercial sin autorización explícita del titular de los derechos de autor.
+
+Si deseas publicar este proyecto como código abierto, reemplaza esta sección por una licencia explícita (por ejemplo, MIT, Apache 2.0 o GPL) y añade el archivo `LICENSE` en la raíz del repositorio.
