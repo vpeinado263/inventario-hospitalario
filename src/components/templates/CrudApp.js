@@ -13,6 +13,8 @@ const CrudApp = () => {
   const [dataToEdit, setDataToEdit] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [solicitante, setSolicitante] = useState('');
+  const [matricula, setMatricula] = useState('');
 
   const readData = useCallback(async () => {
     setLoading(true);
@@ -145,6 +147,10 @@ const CrudApp = () => {
         updateData={updateData}
         dataToEdit={dataToEdit}
         setDataToEdit={setDataToEdit}
+        solicitante={solicitante}
+        setSolicitante={setSolicitante}
+        matricula={matricula}
+        setMatricula={setMatricula}
       />
 
       <CrudTable
@@ -154,6 +160,8 @@ const CrudApp = () => {
         onRetry={readData}
         deleteData={deleteData}
         setDataToEdit={setDataToEdit}
+        solicitante={solicitante}
+        matricula={matricula}
       />
     </main>
   );

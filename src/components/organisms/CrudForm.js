@@ -9,7 +9,16 @@ const initialForm = {
   id: null,
 };
 
-const CrudForm = ({ createData, updateData, dataToEdit, setDataToEdit }) => {
+const CrudForm = ({
+  createData,
+  updateData,
+  dataToEdit,
+  setDataToEdit,
+  solicitante,
+  setSolicitante,
+  matricula,
+  setMatricula,
+}) => {
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -76,6 +85,45 @@ const CrudForm = ({ createData, updateData, dataToEdit, setDataToEdit }) => {
         {isEditing ? 'Editar insumo' : 'Insumo faltante'}
       </h2>
 
+      <div className={styles.solicitanteGroup}>
+        <div className={styles.solicitanteLabel}>
+          Responsable de la solicitud
+        </div>
+        <div className={styles.solicitanteFields}>
+          <div className={styles.field}>
+            <label htmlFor="solicitante" className={styles.label}>
+              Nombre del Enfermero/a
+            </label>
+            <input
+              id="solicitante"
+              type="text"
+              name="solicitante"
+              placeholder="Nombre y apellido"
+              onChange={(event) => setSolicitante(event.target.value)}
+              value={solicitante}
+              maxLength={200}
+              className={`${styles.input} ${styles['input--short']}`}
+            />
+          </div>
+
+          <div className={styles.field}>
+            <label htmlFor="matricula" className={styles.label}>
+              Matrícula
+            </label>
+            <input
+              id="matricula"
+              type="text"
+              name="matricula"
+              placeholder="Nº de matrícula"
+              onChange={(event) => setMatricula(event.target.value)}
+              value={matricula}
+              maxLength={50}
+              className={`${styles.input} ${styles['input--short']}`}
+            />
+          </div>
+        </div>
+      </div>
+
       <form
         onSubmit={handleSubmit}
         className={styles.form}
@@ -102,7 +150,7 @@ const CrudForm = ({ createData, updateData, dataToEdit, setDataToEdit }) => {
 
         <div className={styles.field}>
           <label htmlFor="quantity" className={styles.label}>
-            Cantidad requerida
+            Cantidad
           </label>
           <input
             id="quantity"
@@ -115,14 +163,13 @@ const CrudForm = ({ createData, updateData, dataToEdit, setDataToEdit }) => {
             max={INSUMO_LIMITS.quantityMax}
             step="1"
             inputMode="numeric"
-            required
             className={styles.input}
           />
         </div>
 
         <div className={styles.field}>
           <label htmlFor="comments" className={styles.label}>
-            Detalles (opcional)
+            Detalles (obligatorio)
           </label>
           <input
             id="comments"

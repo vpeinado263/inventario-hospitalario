@@ -51,6 +51,11 @@
   box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.25);
 }
 
+.input--short {
+  width: auto;
+  max-width: 320px;
+}
+
 .button {
   padding: 0.75rem;
   border: none;
@@ -91,6 +96,32 @@
   font-weight: 600;
 }
 
+.solicitanteGroup {
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.solicitanteLabel {
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+  opacity: 0.85;
+}
+
+.solicitanteFields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.solicitanteFields .field {
+  flex: 1;
+}
+
 @media (min-width: 1025px) {
   .section {
     padding: 1.5rem;
@@ -105,6 +136,15 @@
     grid-template-columns: 1.3fr 0.5fr 1.5fr auto auto;
     align-items: end;
     gap: 1rem;
+  }
+
+  .solicitanteFields {
+    flex-direction: row;
+    gap: 1rem;
+  }
+
+  .solicitanteFields .input {
+    width: 100%;
   }
 
   .button {

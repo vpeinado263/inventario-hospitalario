@@ -11,6 +11,8 @@ const CrudTable = ({
   onRetry,
   deleteData,
   setDataToEdit,
+  solicitante,
+  matricula,
 }) => {
   const [exporting, setExporting] = useState(false);
 
@@ -50,6 +52,13 @@ const CrudTable = ({
       const finalY = (doc.lastAutoTable?.finalY ?? 40) + 10;
       doc.setFontSize(8);
       doc.text(`Total de insumos registrados: ${data.length}`, 14, finalY);
+
+      const footerY = finalY + 20;
+      doc.text(
+        `Solicitado por: ${solicitante}   Matricula Nº: ${matricula}`,
+        14,
+        footerY
+      );
 
       const pageCount = doc.getNumberOfPages();
       for (let page = 1; page <= pageCount; page += 1) {
